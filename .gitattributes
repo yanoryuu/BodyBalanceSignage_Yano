@@ -1,1 +1,2 @@
+*.asset filter=lfs diff=lfs merge=lfs -text
 Assets/BodyBalanceSignageBase/Resources/FontAssets/NotoSansJP-Regular[[:space:]]SDF.asset filter=lfs diff=lfs merge=lfs -text
