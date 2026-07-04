@@ -1,0 +1,42 @@
+@startuml VContainerScope
+skinparam classAttributeIconSize 0
+
+class GameLifetimeScope <<LifetimeScope>> {
+  + Configure(builder)
+}
+
+note right of GameLifetimeScope
+  RegisterComponentInHierarchy:
+    BodyBalanceManager (Mono)
+    GameView (Mono → IGameView)
+  Register (POCO, Singleton):
+    LaneResolver
+    JudgementSystem
+    GameModel
+    ChartData (or RegisterInstance)
+  RegisterEntryPoint:
+    GamePresenter (IAsyncStartable, IDisposable)
+end note
+
+class BodyBalanceManager <<Mono>>
+class GameView <<Mono>>
+interface IGameView
+class LaneResolver <<POCO>>
+class JudgementSystem <<POCO>>
+class GameModel <<POCO>>
+class GamePresenter <<POCO, EntryPoint>>
+
+GameLifetimeScope ..> BodyBalanceManager
+GameLifetimeScope ..> GameView
+GameLifetimeScope ..> LaneResolver
+GameLifetimeScope ..> JudgementSystem
+GameLifetimeScope ..> GameModel
+GameLifetimeScope ..> GamePresenter
+
+GameView ..|> IGameView
+GamePresenter --> GameModel
+GamePresenter --> IGameView
+GamePresenter --> JudgementSystem
+GamePresenter --> LaneResolver
+LaneResolver --> BodyBalanceManager
+@enduml

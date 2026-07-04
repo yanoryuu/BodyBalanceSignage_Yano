@@ -1,0 +1,40 @@
+using BodyBalanceSignage;
+using BodyBalanceSignage.RhythmGame;
+using UnityEngine;
+using VContainer;
+using VContainer.Unity;
+
+public class GameLifetimeScope : LifetimeScope
+{
+    protected override void Configure(IContainerBuilder builder)
+    {
+        builder.RegisterComponentInHierarchy<GameView>();
+        builder.RegisterComponentInHierarchy<NoteObjectSpawner>();
+        builder.RegisterComponentInHierarchy<SoundManager>();
+        builder.RegisterComponentInHierarchy<BodyBalanceManager>();
+        builder.Register(_ => LoadSettings(), Lifetime.Singleton);
+        builder.Register(container =>
+        {
+            var chartCsv = container.Resolve<RhythmGameSettings>().ChartCsv;
+            if (chartCsv == null)
+                Debug.LogError("[RhythmGameSettings] Chart CSV is not assigned.");
+            return chartCsv;
+        }, Lifetime.Singleton);
+        builder.Register(container => container.Resolve<RhythmGameSettings>().LaneResolverSettings, Lifetime.Singleton);
+        builder.Register(container => container.Resolve<RhythmGameSettings>().JudgementSettings, Lifetime.Singleton);
+        builder.Register<GameModel>(Lifetime.Singleton);
+        builder.Register<ChartLoader>(Lifetime.Singleton);
+        builder.Register<LaneResolver>(Lifetime.Singleton);
+        builder.Register<JudgementSystem>(Lifetime.Singleton);
+        builder.RegisterEntryPoint<BalanceSource>();
+        builder.RegisterEntryPoint<GamePresenter>();
+    }
+
+    static RhythmGameSettings LoadSettings()
+    {
+        var settings = Resources.Load<RhythmGameSettings>("RhythmGameSettings");
+        if (settings == null)
+            Debug.LogError("[GameLifetimeScope] Resources/RhythmGameSettings.asset is not found.");
+        return settings;
+    }
+}
