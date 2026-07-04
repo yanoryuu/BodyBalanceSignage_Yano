@@ -223,13 +223,6 @@
       "dependencies": {},
       "hash": "177dbda557fd652ce7f5d1647a3621653e094373"
     },
-    "jp.keijiro.osc-jack": {
-      "version": "2.0.0",
-      "depth": 0,
-      "source": "registry",
-      "dependencies": {},
-      "url": "https://registry.npmjs.com"
-    },
     "net.tnrd.serializableinterface": {
       "version": "file:net.tnrd.serializableinterface",
       "depth": 0,
