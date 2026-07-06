@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace BodyBalanceSignage.RhythmGame
 {
-    public sealed class GameView : MonoBehaviour
+    public sealed class GameView : MonoBehaviour, IGameView
     {
         [Header("UI")]
         [SerializeField] TMP_Text _scoreText;

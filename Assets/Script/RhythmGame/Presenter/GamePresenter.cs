@@ -1,21 +1,23 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
 
 namespace BodyBalanceSignage.RhythmGame
 {
-    public sealed class GamePresenter : IStartable, ITickable, IDisposable
+    public sealed class GamePresenter : IAsyncStartable, ITickable, IDisposable
     {
-        readonly GameView _view;
+        readonly IGameView _view;
         readonly NoteObjectSpawner _noteView;
         readonly SoundManager _soundManager;
         readonly GameModel _model;
         readonly LaneResolver _resolver;
         readonly JudgementSystem _judgement;
-        readonly ChartLoader _chartLoader;
-        readonly TextAsset _chartCsv;
+        readonly ChartData _chart;
+        readonly RhythmGameSettings _settings;
 
         readonly List<Note> _activeNotes = new();
         double _startDspTime;
@@ -23,14 +25,14 @@ namespace BodyBalanceSignage.RhythmGame
 
         [Inject]
         public GamePresenter(
-            GameView view,
+            IGameView view,
             NoteObjectSpawner noteView,
             SoundManager soundManager,
             GameModel model,
             LaneResolver resolver,
             JudgementSystem judgement,
-            ChartLoader chartLoader,
-            TextAsset chartCsv)
+            ChartData chart,
+            RhythmGameSettings settings)
         {
             _view = view;
             _noteView = noteView;
@@ -38,21 +40,22 @@ namespace BodyBalanceSignage.RhythmGame
             _model = model;
             _resolver = resolver;
             _judgement = judgement;
-            _chartLoader = chartLoader;
-            _chartCsv = chartCsv;
+            _chart = chart;
+            _settings = settings;
         }
 
-        public void Start()
+        public async UniTask StartAsync(CancellationToken cancellation)
         {
-            var chart = _chartLoader.Load(_chartCsv);
-
-            foreach (var note in chart.Notes)
+            foreach (var note in _chart.Notes)
             {
                 _noteView.SpawnNote(note);
                 _activeNotes.Add(note);
             }
 
             _view.Bind(_model.Score, _model.Combo);
+
+            // 他コンポーネントの初期化（OSC 受信開始など）が済んだ次フレームから計時を開始する
+            await UniTask.Yield(PlayerLoopTiming.Update, cancellation);
 
             _startDspTime = AudioSettings.dspTime;
             _soundManager.PlayMusic();
@@ -63,7 +66,8 @@ namespace BodyBalanceSignage.RhythmGame
         {
             if (!_started) return;
 
-            float songTime = (float)(AudioSettings.dspTime - _startDspTime);
+            // TimingOffset: 正の値でノーツの到達が遅くなる（曲に対して譜面全体を後ろへずらす）
+            float songTime = (float)(AudioSettings.dspTime - _startDspTime) - _settings.TimingOffset;
             _model.SongTime = songTime;
 
             _noteView.MoveNotes(songTime);
@@ -92,6 +96,10 @@ namespace BodyBalanceSignage.RhythmGame
             }
         }
 
-        public void Dispose() { }
+        public void Dispose()
+        {
+            _started = false;
+            _activeNotes.Clear();
+        }
     }
 }

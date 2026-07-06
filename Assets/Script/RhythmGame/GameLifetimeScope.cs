@@ -8,7 +8,7 @@ public class GameLifetimeScope : LifetimeScope
 {
     protected override void Configure(IContainerBuilder builder)
     {
-        builder.RegisterComponentInHierarchy<GameView>();
+        builder.RegisterComponentInHierarchy<GameView>().As<IGameView>();
         builder.RegisterComponentInHierarchy<NoteObjectSpawner>();
         builder.RegisterComponentInHierarchy<SoundManager>();
         builder.RegisterComponentInHierarchy<BodyBalanceManager>();
@@ -17,8 +17,11 @@ public class GameLifetimeScope : LifetimeScope
         {
             var chartCsv = container.Resolve<RhythmGameSettings>().ChartCsv;
             if (chartCsv == null)
+            {
                 Debug.LogError("[RhythmGameSettings] Chart CSV is not assigned.");
-            return chartCsv;
+                return new ChartData(120f, 4, 0f, System.Array.Empty<Note>());
+            }
+            return container.Resolve<ChartLoader>().Load(chartCsv);
         }, Lifetime.Singleton);
         builder.Register(container => container.Resolve<RhythmGameSettings>().LaneResolverSettings, Lifetime.Singleton);
         builder.Register(container => container.Resolve<RhythmGameSettings>().JudgementSettings, Lifetime.Singleton);
@@ -26,7 +29,7 @@ public class GameLifetimeScope : LifetimeScope
         builder.Register<ChartLoader>(Lifetime.Singleton);
         builder.Register<LaneResolver>(Lifetime.Singleton);
         builder.Register<JudgementSystem>(Lifetime.Singleton);
-        builder.RegisterEntryPoint<BalanceSource>();
+        builder.RegisterEntryPoint<BalanceSource>().AsSelf();
         builder.RegisterEntryPoint<GamePresenter>();
     }
 
