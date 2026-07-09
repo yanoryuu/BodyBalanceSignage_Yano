@@ -357,7 +357,7 @@ namespace BodyBalanceSignage.SandGarden
 
             float pulse = 0.6f + 0.3f * Mathf.Sin(Time.time * 2f);
             _inviteStyle.normal.textColor = new Color(1f, 1f, 1f, pulse);
-            GUI.Label(new Rect(0f, Screen.height * 0.82f, Screen.width, Screen.height * 0.1f),
+            GUI.Label(new Rect(0f, Screen.height * 0.82f, Screen.width, Screen.height * 0.2f),
                 _inviteText, _inviteStyle);
         }
 
